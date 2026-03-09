@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Shop Manager">
+<title>Tom's Shop Manager</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Georgia','Palatino Linotype',serif;background:#0d0a05;color:#dcc88a;min-height:100vh;max-width:480px;margin:0 auto}
+.header{background:linear-gradient(180deg,#1c1205,#120d04);border-bottom:2px solid #6a3e12;padding:16px 16px 0;position:sticky;top:0;z-index:50}
+.header-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.brand-sub{font-size:9px;letter-spacing:5px;color:#6a4010;text-transform:uppercase}
+.brand-title{font-size:21px;font-weight:bold;color:#f0ca60}
+.badge{font-size:11px;background:rgba(255,60,60,.12);border:1px solid rgba(255,60,60,.35);border-radius:20px;padding:3px 10px;color:#ff8080}
+.flash{margin-top:4px;font-size:11px;color:#70c070}
+.tabs{display:flex}
+.tab{padding:8px 12px;background:transparent;border:none;border-bottom:2px solid transparent;color:#6a4010;font-size:12px;cursor:pointer;font-family:inherit;margin-bottom:-2px}
+.tab.active{background:rgba(106,62,18,.25);border-bottom-color:#c17f2a;color:#f0ca60}
+.content{padding:14px 14px 100px}
+.filter-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.filters{display:flex;gap:4px}
+.filter-btn{padding:4px 11px;border-radius:20px;border:1px solid rgba(106,62,18,.28);background:transparent;color:#6a4010;font-size:11px;cursor:pointer;font-family:inherit;text-transform:capitalize}
+.filter-btn.active{background:rgba(106,62,18,.3);color:#f0ca60}
+.count{font-size:11px;color:#6a4010}
+.empty{text-align:center;padding:50px;color:#3a2008;border:2px dashed rgba(106,62,18,.18);border-radius:12px}
+.order-card{background:linear-gradient(135deg,#171005,#1c1408);border:1px solid rgba(106,62,18,.28);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.order-card.overdue{border-color:rgba(255,80,80,.35)}
+.order-card.soon{border-color:rgba(255,160,30,.35)}
+.order-inner{display:flex;align-items:flex-start;gap:8px}
+.order-body{flex:1;cursor:pointer}
+.order-title{font-size:13px;color:#f0ca60;font-weight:bold;line-height:1.4}
+.order-meta{font-size:11px;color:#6a4010;margin-top:3px}
+.overdue-tag{color:#ff6060}
+.soon-tag{color:#f0a030}
+.pieces{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.piece-tag{display:flex;align-items:center;gap:4px;background:rgba(106,62,18,.18);border:1px solid rgba(106,62,18,.28);border-radius:20px;padding:2px 8px;font-size:10px;color:#b07840}
+.color-dot{width:7px;height:7px;border-radius:50%;border:1px solid rgba(255,255,255,.2);display:inline-block;flex-shrink:0}
+.progress-bar{margin-top:8px;background:rgba(0,0,0,.35);border-radius:4px;height:4px}
+.progress-fill{height:100%;background:#c17f2a;border-radius:4px;transition:width .3s}
+.progress-fill.done{background:#50a050}
+.edit-btn{background:none;border:none;color:#4a2e08;cursor:pointer;font-size:15px;padding:0 0 0 6px}
+.edit-area{width:100%;padding:8px 10px;background:#1e1308;border:1px solid #c17f2a;border-radius:8px;color:#f0ca60;font-family:inherit;font-size:13px;min-height:60px;resize:vertical}
+.edit-btns{display:flex;gap:8px;margin-top:8px}
+.btn-cancel{padding:6px 14px;background:transparent;border:1px solid rgba(106,62,18,.28);border-radius:8px;color:#6a4010;cursor:pointer;font-family:inherit;font-size:12px}
+.btn-save{padding:6px 16px;background:#6a3e12;border:none;border-radius:8px;color:#f0ca60;cursor:pointer;font-family:inherit;font-size:12px;font-weight:bold}
+.back-btn{background:none;border:none;color:#c17f2a;font-size:22px;cursor:pointer;padding:0;line-height:1}
+.todo-header{display:flex;gap:10px;align-items:flex-start;margin-bottom:12px}
+.todo-title{font-size:14px;color:#f0ca60;font-weight:bold;line-height:1.4}
+.todo-meta{font-size:11px;color:#6a4010;margin-top:2px}
+.big-progress{background:rgba(0,0,0,.4);border-radius:6px;height:8px;margin-bottom:14px}
+.big-progress-fill{height:100%;background:linear-gradient(90deg,#5a2c08,#c17f2a);border-radius:6px;transition:width .3s}
+.big-progress-fill.done{background:#50a050}
+.cat-label{font-size:10px;letter-spacing:3px;text-transform:uppercase;margin-bottom:5px}
+.task-item{display:flex;align-items:flex-start;gap:10px;padding:9px 11px;margin-bottom:4px;border-radius:9px;cursor:pointer}
+.checkbox{width:20px;height:20px;min-width:20px;border-radius:5px;border:2px solid;display:flex;align-items:center;justify-content:center;font-size:11px;margin-top:1px;color:#0d0a05;font-weight:bold;flex-shrink:0}
+.task-text{flex:1;font-size:13px;line-height:1.4}
+.task-hint{font-size:11px;color:#8a6020;margin-top:3px}
+.complete-banner{padding:20px;background:rgba(60,160,60,.08);border:1px solid rgba(60,160,60,.3);border-radius:12px;text-align:center;margin-top:8px}
+.shop-intro{font-size:12px;color:#6a4010;margin-bottom:14px}
+.shop-section{background:#171005;border:1px solid rgba(106,62,18,.2);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.shop-title{font-weight:bold;color:#f0ca60;font-size:14px;margin-bottom:8px}
+.shop-item{display:flex;align-items:flex-start;gap:9px;padding:8px 9px;margin-bottom:4px;border-radius:8px;cursor:pointer}
+.small-check{width:18px;height:18px;min-width:18px;border-radius:4px;border:2px solid #6a3e12;display:flex;align-items:center;justify-content:center;font-size:10px;margin-top:1px;color:#0d0a05;font-weight:bold;flex-shrink:0}
+.form-title{font-size:16px;color:#f0ca60;margin-bottom:16px}
+.form-label{font-size:10px;letter-spacing:3px;color:#6a4010;text-transform:uppercase;display:block;margin-bottom:6px;margin-top:14px}
+.form-input{display:block;width:100%;padding:9px 12px;background:#1c1208;border:1px solid rgba(106,62,18,.4);border-radius:10px;color:#f0ca60;font-family:inherit;font-size:13px}
+.form-input:focus{outline:none;border-color:#c17f2a}
+textarea.form-input{min-height:80px;resize:vertical}
+.btn-add{display:block;width:100%;margin-top:18px;padding:14px;background:#6a3e12;border:none;border-radius:10px;color:#f0ca60;font-size:14px;font-weight:bold;cursor:pointer;font-family:inherit}
+.btn-add:disabled{background:rgba(106,62,18,.3);cursor:not-allowed}
+.tip-box{margin-top:16px;padding:12px;background:rgba(106,62,18,.07);border:1px solid rgba(106,62,18,.18);border-radius:10px;font-size:12px;color:#6a4010}
+.legend-section{background:#171005;border:1px solid rgba(106,62,18,.2);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.legend-title{font-weight:bold;color:#f0ca60;font-size:13px;margin-bottom:8px}
+.legend-row{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid rgba(106,62,18,.1)}
+.legend-code{font-family:monospace;font-size:13px;color:#c17f2a;min-width:40px;font-weight:bold}
+.legend-desc{font-size:13px;color:#c09060}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-top">
+    <div>
+      <div class="brand-sub">Tom's Crafted Home</div>
+      <div class="brand-title">Shop Manager</div>
+    </div>
+    <div style="text-align:right">
+      <div id="dueBadge" style="display:none" class="badge"></div>
+      <div id="flashMsg" class="flash" style="display:none"></div>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="switchView('orders')">📋 Orders</button>
+    <button class="tab" onclick="switchView('shop')">🔧 Shop</button>
+    <button class="tab" onclick="switchView('neworder')">＋ New</button>
+    <button class="tab" onclick="switchView('legend')">📖 Codes</button>
+  </div>
+</div>
+<div class="content" id="content"></div>
+<script>
+const STYLE={LE:'Live Edge',B:'Bench',S:'Squared Sides'};
+const LEGS={U:'U-legs',H:'Hairpin legs'};
+const COLOR={L:'Light',M:'Medium',D:'Dark'};
+const CDOT={L:'#e8d5b0',M:'#b8895a',D:'#5a3010'};
+
+function decode(code){
+  if(/^RC[LMD]$/.test(code))return'Round Coffee Table \xb7 '+COLOR[code[2]]+' stain';
+  if(/^SC[LMD]$/.test(code))return'Square Coffee Table \xb7 '+COLOR[code[2]]+' stain';
+  if(/^DC[LMD]$/.test(code))return'Dining/Console \xb7 '+COLOR[code[2]]+' stain';
+  var sk=code.startsWith('LE')?'LE':code[0],rest=code.slice(sk.length);
+  var s=STYLE[sk],l=LEGS[rest[0]],c=COLOR[rest[1]];
+  return(s&&l&&c)?s+' \xb7 '+l+' \xb7 '+c+' stain':code;
+}
+
+function parsePieces(s){
+  var skip=['FMP','OLD','NEW','THE','FOR','AND','TB'],out=[];
+  for(var m,re=/(\d+)"(?:x(\d+)")?\s+([A-Z]{2,5})/g;(m=re.exec(s));){
+    if(skip.indexOf(m[3])>=0)continue;
+    out.push({len:m[1],wid:m[2]||null,code:m[3],label:decode(m[3])});
+  }
+  return out;
+}
+
+function getCust(s){
+  var m=s.match(/(?:FMP|TB)\s+(.+?)(?:\s+old customer|\s*$)/i);
+  return m?m[1].trim():s.split(' ').filter(Boolean).slice(-2).join(' ');
+}
+
+function mkTasks(order){
+  var pieces=parsePieces(order.summary),cust=getCust(order.summary),n=0;
+  function t(text,cat){return{id:String(n++),text:text,cat:cat,done:false};}
+  var ts=[
+    t('📸 Send current shop photo to Claude \u2014 get layout & workflow tips','photo'),
+    t('Review full order details with '+cust,'admin'),
+    t('Pull and inspect all required lumber from stock','build')
+  ];
+  pieces.forEach(function(p){
+    var sz=p.len+'"'+(p.wid?'\xd7'+p.wid+'"':'');
+    ts.push(
+      t('Mill '+sz+' '+p.label+' \u2014 rough cut, joint, plane to thickness','build'),
+      t('Cut '+sz+' '+p.label+' to final dimensions','build'),
+      t('Sand '+sz+' '+p.label+': 80 \u2192 120 \u2192 180 \u2192 220 grit','build'),
+      t('Apply '+(COLOR[p.code.slice(-1)]||'').toLowerCase()+' stain + finish to '+sz+' '+p.label+' (2+ coats)','build'),
+      t('QC '+sz+' '+p.label+': edges, corners, stain consistency','qc')
+    );
+  });
+  if(!pieces.length)ts.push(t('Complete all work as scoped','build'));
+  ts.push(
+    t('Sweep floor and all machine surfaces','cleanup'),
+    t('Empty dust collector bags','cleanup'),
+    t('Dispose of finish rags safely \u2014 fire hazard!','cleanup'),
+    t('Return all tools and clamps to their stations','cleanup'),
+    t('Confirm pickup/delivery time with '+cust,'delivery'),
+    t('Wrap and protect all pieces for transport','delivery'),
+    t('📸 Document finished pieces before delivery','photo')
+  );
+  return ts;
+}
+
+var STATIC_ORDERS=[
+  {id:'dv1p5r9u6u5omg8883v4bm66ng',summary:'Remi parents in town',date:'2026-03-09'},
+  {id:'4vl1ofthd6n5css49ovl1gfgl8',summary:'72" LEUM 72" BUM 72" LEUL 72" BUL Ryan FMP',date:'2026-03-10'},
+  {id:'ort0qbrntrmpcfeat7r885m9ts',summary:'72" LEUL 72" BUL Magalie FMP',date:'2026-03-13'},
+  {id:'dm9v7ln7qjnnr3vbjhervnljd0',summary:'72" LEUM 72" BUM Beth Anne TB',date:'2026-03-15'},
+  {id:'9k823het0636epj3hb7e6f0430',summary:'Follow up Jackie Scott',date:'2026-03-21'},
+  {id:'cs5advtm3abj3dvc1m3n3p548o',summary:'Follow up Carson Pierce',date:'2026-03-21'},
+  {id:'k7scl21ug8s760kjv9ru7dc9e0',summary:'47"x23" LEUL coffee table Morgan FMP old customer',date:'2026-03-24'},
+  {id:'b9kjhkt9i0vvbu77e6uvt72144',summary:'35" LEUL console James cell 416-910-6240',date:'2026-03-28'},
+  {id:'ebpfoeg0fptdggr9022vp4ft30',summary:'60" LEUL Melissa Spero',date:'2026-03-29'},
+  {id:'sgs714nfgbejjvootbs8pdr2fo',summary:'72"x40" LEUL $625 47"x25" LEUL Coffee $380 Parisa FMP',date:'2026-04-11'},
+  {id:'nuqeqjq4o9qb3ag95rbdt3et7s',summary:'Follow up exchange Michelle Schmidt',date:'2026-04-25'}
+];
+
+var SHOP=[
+  {title:'Daily Startup',icon:'🌅',items:["Check today's orders & due dates","Walk the shop \u2014 anything out of place?","Verify dust collector is clear","📸 Send shop overview to Claude for layout & workflow tips"]},
+  {title:'Between Projects',icon:'🔄',items:["Sweep all surfaces and floor","Empty dust collector bag","Return all hand tools to stations","Organize clamps on rack","Inspect blades/bits \u2014 sharpen or replace?","Restock sandpaper: 80, 120, 180, 220 grit"]},
+  {title:'Weekly Deep Clean',icon:'🧹',items:["Blow out table saw interior (air compressor)","Clean jointer/planer tables with mineral spirits","Check router table fence alignment","Oil all cast iron surfaces","Inspect all power cords","Dispose of finish rags safely","Restock: oil, stain, poly, mineral spirits, wax","📸 Send shop organization photo to Claude"]},
+  {title:'Tool Maintenance',icon:'🔧',items:["Sharpen chisels and plane blades","Check table saw blade: sharpness & wobble","Clean and lube bandsaw guides","Check sander belts/discs for wear","Calibrate jointer fence to 90\xb0","Check planer rollers and blade condition","Blow dust from all motor vents"]}
+];
+
+var CS={
+  photo:{icon:'📸',col:'#f0c040',bg:'rgba(240,192,64,.1)',bd:'rgba(240,192,64,.35)'},
+  admin:{icon:'📋',col:'#90b0ff',bg:'rgba(90,130,255,.08)',bd:'rgba(90,130,255,.25)'},
+  build:{icon:'🪵',col:'#e8b870',bg:'rgba(210,140,60,.08)',bd:'rgba(210,140,60,.24)'},
+  qc:{icon:'🔍',col:'#80d0a0',bg:'rgba(80,195,120,.08)',bd:'rgba(80,195,120,.22)'},
+  cleanup:{icon:'🧹',col:'#c09870',bg:'rgba(175,125,75,.08)',bd:'rgba(175,125,75,.22)'},
+  delivery:{icon:'🚚',col:'#c080d0',bg:'rgba(190,85,215,.08)',bd:'rgba(190,85,215,.22)'}
+};
+
+var st={view:'orders',filt:'active',activeOrder:null,editId:null,editVal:'',orders:STATIC_ORDERS.slice(),todos:{},shopChecks:{}};
+
+function load(){
+  try{
+    var t=localStorage.getItem('tchs_t');if(t)st.todos=JSON.parse(t);
+    var s=localStorage.getItem('tchs_s');if(s)st.shopChecks=JSON.parse(s);
+    var o=localStorage.getItem('tchs_o');if(o){
+      var ex=JSON.parse(o),ids={};
+      STATIC_ORDERS.forEach(function(x){ids[x.id]=1;});
+      st.orders=STATIC_ORDERS.slice().concat(ex.filter(function(x){return!ids[x.id];}));
+    }
+  }catch(e){}
+}
+function savT(){try{localStorage.setItem('tchs_t',JSON.stringify(st.todos));}catch(e){}}
+function savS(){try{localStorage.setItem('tchs_s',JSON.stringify(st.shopChecks));}catch(e){}}
+function savO(){
+  var ex=st.orders.filter(function(o){return!STATIC_ORDERS.find(function(s){return s.id===o.id;});});
+  try{localStorage.setItem('tchs_o',JSON.stringify(ex));}catch(e){}
+}
+function flash(msg){var el=document.getElementById('flashMsg');el.textContent=msg;el.style.display='block';setTimeout(function(){el.style.display='none';},3000);}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+function switchView(v){
+  st.view=v;if(v!=='orders')st.activeOrder=null;
+  var tabs=document.querySelectorAll('.tab'),views=['orders','shop','neworder','legend'];
+  tabs.forEach(function(t,i){t.classList.toggle('active',views[i]===v||(v==='todo'&&views[i]==='orders'));});
+  render();
+}
+
+function openOrder(id){
+  var order=st.orders.find(function(o){return o.id===id;});if(!order)return;
+  if(!st.todos[id]){st.todos[id]=mkTasks(order);savT();}
+  st.activeOrder=order;st.view='todo';
+  document.querySelectorAll('.tab').forEach(function(t,i){t.classList.toggle('active',i===0);});
+  render();
+}
+
+function render(){
+  updateBadge();
+  var c=document.getElementById('content');
+  if(st.view==='orders')c.innerHTML=vOrders();
+  else if(st.view==='todo')c.innerHTML=vTodo();
+  else if(st.view==='shop')c.innerHTML=vShop();
+  else if(st.view==='neworder')c.innerHTML=vNew();
+  else if(st.view==='legend')c.innerHTML=vLegend();
+  window.scrollTo(0,0);
+}
+
+function updateBadge(){
+  var today=new Date().toISOString().split('T')[0],w7=new Date();
+  w7.setDate(w7.getDate()+7);var wk=w7.toISOString().split('T')[0];
+  var n=st.orders.filter(function(o){return o.date>=today&&o.date<=wk;}).length;
+  var el=document.getElementById('dueBadge');
+  if(n>0){el.textContent='\u26a1 '+n+' due this week';el.style.display='block';}else el.style.display='none';
+}
+
+function vOrders(){
+  var today=new Date().toISOString().split('T')[0],w7=new Date();
+  w7.setDate(w7.getDate()+7);var wk=w7.toISOString().split('T')[0];
+  var vis=st.orders.filter(function(o){
+    var ts=st.todos[o.id]||[],done=ts.length>0&&ts.every(function(t){return t.done;});
+    if(st.filt==='active')return!done;if(st.filt==='done')return done;return true;
+  });
+  var filters=['active','all','done'].map(function(f){
+    return '<button class="filter-btn '+(st.filt===f?'active':'')+'" onclick="setFilt(\''+f+'\')">'+f+'</button>';
+  }).join('');
+  var cards='';
+  if(!vis.length){cards='<div class="empty"><div style="font-size:36px">🪵</div><div style="margin-top:8px">No '+(st.filt==='all'?'':st.filt)+' orders</div></div>';}
+  else{cards=vis.map(function(order){
+    var ps=parsePieces(order.summary),ts=st.todos[order.id]||[];
+    var dn=ts.filter(function(t){return t.done;}).length,p=ts.length?Math.round(dn/ts.length*100):0;
+    var ov=order.date<today&&p<100,sn=order.date>=today&&order.date<=wk,isEd=st.editId===order.id;
+    var ds=new Date(order.date+'T12:00:00').toLocaleDateString('en-CA',{month:'short',day:'numeric',year:'numeric'});
+    var tags=ps.map(function(pc){
+      var dot=CDOT[pc.code.slice(-1)]||'#888';
+      return '<span class="piece-tag"><span class="color-dot" style="background:'+dot+'"></span>'+pc.len+'"'+(pc.wid?'\xd7'+pc.wid+'"':'')+' '+pc.code+'</span>';
+    }).join('');
+    var pb=ts.length?'<div class="progress-bar"><div class="progress-fill'+(p===100?' done':'')+'" style="width:'+p+'%"></div></div>':'';
+    if(isEd)return'<div class="order-card"><textarea class="edit-area" id="ea">'+esc(st.editVal)+'</textarea><div class="edit-btns"><button class="btn-cancel" onclick="cancelEdit()">Cancel</button><button class="btn-save" onclick="saveEdit()">Save \u2713</button></div></div>';
+    return'<div class="order-card'+(ov?' overdue':sn?' soon':'')+'"><div class="order-inner"><div class="order-body" onclick="openOrder(\''+order.id+'\')"><div class="order-title">'+esc(order.summary)+'</div><div class="order-meta">'+ds+(ps.length?' \xb7 '+ps.length+' pc':'')+(ts.length?' \xb7 '+dn+'/'+ts.length+' tasks':'')+(ov?'<span class="overdue-tag"> \xb7 OVERDUE</span>':'')+(sn&&!ov?'<span class="soon-tag"> \xb7 DUE SOON</span>':'')+'</div>'+(ps.length?'<div class="pieces">'+tags+'</div>':'')+pb+'</div><button class="edit-btn" onclick="startEdit(\''+order.id+'\')">✏️</button></div></div>';
+  }).join('');}
+  return'<div class="filter-row"><div class="filters">'+filters+'</div><span class="count">'+vis.length+' order'+(vis.length!==1?'s':'')+'</span></div>'+cards;
+}
+
+function vTodo(){
+  var order=st.activeOrder;if(!order)return'';
+  var tasks=st.todos[order.id]||[],dn=tasks.filter(function(t){return t.done;}).length;
+  var pct=tasks.length?Math.round(dn/tasks.length*100):0;
+  var ds=new Date(order.date+'T12:00:00').toLocaleDateString('en-CA',{weekday:'short',month:'short',day:'numeric'});
+  var cats='';
+  ['photo','admin','build','qc','cleanup','delivery'].forEach(function(cat){
+    var cts=tasks.filter(function(t){return t.cat===cat;});if(!cts.length)return;
+    var c=CS[cat];
+    var items=cts.map(function(task){
+      var hint=cat==='photo'&&!task.done?'<div class="task-hint">Upload your shop photo in Claude and ask for tips!</div>':'';
+      return'<div class="task-item" style="background:'+(task.done?'rgba(40,70,40,.15)':c.bg)+';border:1px solid '+(task.done?'rgba(60,110,60,.25)':c.bd)+'" onclick="toggleTask(\''+order.id+'\',\''+task.id+'\')"><div class="checkbox" style="border-color:'+(task.done?'#50a050':c.col)+';background:'+(task.done?'#50a050':'transparent')+'">'+(task.done?'\u2713':'')+'</div><div class="task-text" style="color:'+(task.done?'#50a060':c.col)+';text-decoration:'+(task.done?'line-through':'none')+'">'+esc(task.text)+hint+'</div></div>';
+    }).join('');
+    cats+='<div style="margin-bottom:12px"><div class="cat-label" style="color:'+c.col+'">'+c.icon+' '+cat+'</div>'+items+'</div>';
+  });
+  var banner=pct===100?'<div class="complete-banner"><div style="font-size:32px">🎉</div><div style="font-size:16px;color:#70d070;font-weight:bold;margin-top:6px">Order Complete, Tom!</div><div style="font-size:12px;color:#50a050;margin-top:4px">Another beautiful piece out the door. 🪵</div></div>':'';
+  return'<div class="todo-header"><button class="back-btn" onclick="switchView(\'orders\')">←</button><div style="flex:1"><div class="todo-title">'+esc(order.summary)+'</div><div class="todo-meta">'+ds+' \xb7 '+dn+'/'+tasks.length+' tasks \xb7 '+pct+'%</div></div></div><div class="big-progress"><div class="big-progress-fill'+(pct===100?' done':'')+'" style="width:'+pct+'%"></div></div>'+cats+banner;
+}
+
+function vShop(){
+  var secs=SHOP.map(function(sec){
+    var items=sec.items.map(function(item,i){
+      var key=sec.title+'_'+i,ch=st.shopChecks[key],isP=item.indexOf('📸')>=0;
+      return'<div class="shop-item" style="background:'+(isP?'rgba(240,192,64,.07)':ch?'rgba(40,70,40,.12)':'rgba(106,62,18,.05)')+';border:1px solid '+(isP?'rgba(240,192,64,.22)':ch?'rgba(60,110,60,.18)':'rgba(106,62,18,.28)')+'" onclick="toggleShop(\''+key+'\')"><div class="small-check" style="border-color:'+(ch?'#50a050':isP?'#f0c040':'#6a3e12')+';background:'+(ch?'#50a050':'transparent')+'">'+(ch?'\u2713':'')+'</div><div style="font-size:13px;line-height:1.4;color:'+(ch?'#50a060':isP?'#f0c040':'#c09060')+';text-decoration:'+(ch?'line-through':'none')+'">'+esc(item)+'</div></div>';
+    }).join('');
+    return'<div class="shop-section"><div class="shop-title">'+sec.icon+' '+sec.title+'</div>'+items+'</div>';
+  }).join('');
+  return'<div class="shop-intro">Standing maintenance checklists \u2014 tap to check off.</div>'+secs;
+}
+
+function vNew(){
+  return'<h2 class="form-title">Add New Order</h2><label class="form-label">Order Details</label><textarea class="form-input" id="ns" placeholder="e.g. 72&quot; LEUL 48&quot; BHM Sarah&#10;or: Follow up re: dining bench"></textarea><label class="form-label">Due Date</label><input type="date" class="form-input" id="nd"><button class="btn-add" onclick="addOrder()">Add Order &amp; Generate Tasks \u2192</button><div class="tip-box"><strong style="color:#c17f2a">💡 Tip:</strong> Use shortcodes (LEUL, LEHM, BUD, RCD\u2026) for auto-generated build task lists with sanding grits, cleanup &amp; 📸 photo reminders!</div>';
+}
+
+function vLegend(){
+  var rows1=[['LE','Live Edge'],['B','Bench'],['S','Squared Sides'],['RC','Round Coffee Table'],['SC','Square Coffee Table'],['DC','Dining / Console']];
+  var rows2=[['U','U-legs'],['H','Hairpin legs']];
+  var rows3=[['L','Light stain','#e8d5b0'],['M','Medium stain','#b8895a'],['D','Dark stain','#5a3010']];
+  var exs=[['LEUL','Live Edge \xb7 U-legs \xb7 Light'],['LEHD','Live Edge \xb7 Hairpin \xb7 Dark'],['BHM','Bench \xb7 Hairpin \xb7 Medium'],['SUL','Squared \xb7 U-legs \xb7 Light'],['RCD','Round Coffee \xb7 Dark']];
+  function row(c,d,dot){return'<div class="legend-row"><span class="legend-code">'+c+'</span>'+(dot?'<span class="color-dot" style="background:'+dot+'"></span>':'')+'<span class="legend-desc">'+d+'</span></div>';}
+  return'<h2 style="font-size:16px;color:#f0ca60;margin:0 0 4px">Product Code Reference</h2><div style="font-size:11px;color:#6a4010;margin-bottom:16px">Style + Legs + Color</div>'
+    +'<div class="legend-section"><div class="legend-title">Style Prefix</div>'+rows1.map(function(r){return row(r[0],r[1]);}).join('')+'</div>'
+    +'<div class="legend-section"><div class="legend-title">Leg Type</div>'+rows2.map(function(r){return row(r[0],r[1]);}).join('')+'</div>'
+    +'<div class="legend-section"><div class="legend-title">Stain / Color</div>'+rows3.map(function(r){return row(r[0],r[1],r[2]);}).join('')+'</div>'
+    +'<div class="legend-section"><div class="legend-title">Examples</div>'+exs.map(function(r){return row(r[0],r[1],CDOT[r[0].slice(-1)]);}).join('')+'</div>';
+}
+
+function setFilt(f){st.filt=f;render();}
+function startEdit(id){var o=st.orders.find(function(x){return x.id===id;});st.editId=id;st.editVal=o.summary;render();setTimeout(function(){var a=document.getElementById('ea');if(a){a.focus();a.select();}},50);}
+function cancelEdit(){st.editId=null;render();}
+function saveEdit(){var a=document.getElementById('ea');if(!a)return;var v=a.value.trim();if(!v)return;st.orders=st.orders.map(function(o){return o.id===st.editId?Object.assign({},o,{summary:v}):o;});if(st.activeOrder&&st.activeOrder.id===st.editId)st.activeOrder=Object.assign({},st.activeOrder,{summary:v});savO();st.editId=null;flash('\u2705 Saved!');render();}
+function toggleTask(oid,tid){var ts=(st.todos[oid]||[]).map(function(t){return t.id===tid?Object.assign({},t,{done:!t.done}):t;});st.todos[oid]=ts;savT();render();}
+function toggleShop(key){st.shopChecks[key]=!st.shopChecks[key];savS();render();}
+function addOrder(){var s=document.getElementById('ns'),d=document.getElementById('nd');if(!s||!s.value.trim())return;var id='local_'+Date.now(),ds=d&&d.value?d.value:new Date().toISOString().split('T')[0],newO={id:id,summary:s.value.trim(),date:ds};st.orders.push(newO);st.todos[id]=mkTasks(newO);savO();savT();flash('\u2705 Order added!');openOrder(id);}
+
+load();render();
+</script>
+</body>
+</html>
